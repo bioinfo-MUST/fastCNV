@@ -37,7 +37,7 @@ plotCNVResultsHD(
 \item{referencePalette}{A color palette for \code{referenceVar}.
 You can provide a custom palette as a vector of color codes (e.g., \code{c("#FF0000", "#00FF00")}).}
 
-\item{clusters_palette}{A color palette for \code{clustersVar}.
+\item{clusters_palette}{A color palette for \code{clustersVar}. The length of the palette should be the same as the number of clusters.
 You can provide a custom palette as a vector of color codes (e.g., \code{c("#F8766D", "#A3A500", "#00BF7D")}).}
 
 \item{outputType}{Character. Specifies the file format for saving the plot, either \code{"png"} or \code{"pdf"}.}

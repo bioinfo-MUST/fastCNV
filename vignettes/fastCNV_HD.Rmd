@@ -97,7 +97,7 @@ We are going to run `fastCNV()` on our Visium HD object. The reference should be
 **Warning** : This can be very RAM demanding. 
 
 ```{r run1, fig.width = 8, fig.height=6}
-HDBreast <- fastCNV_10XHD(HDBreast, sampleName = "HDBreast", referenceVar = "projected_annots_8um", referenceLabel = "NoTumor", printPlot = TRUE)
+HDBreast <- fastCNV_10XHD(HDBreast, sampleName = "HDBreast", referenceVar = "projected_annots_8um", referenceLabel = "NoTumor", cellTypesToCluster = "Tumor", printPlot = TRUE)
 ```
 
 
@@ -151,21 +151,10 @@ In addition to the CNV fraction, fastCNV also computes the CNV clusters. These c
 SpatialDimPlot(HDBreast, group.by = "cnv_clusters") 
 ```
 Here, we see many different CNV clusters with minimal variability. 
-We can compute the clusters only taking into account some annotations ("tumor" here for example)  
-
-```{r new_clusters, fig.width=5, fig.height=4}
-# To do the clustering with only certain annotations : 
-HDBreast <- CNVCluster(HDBreast, referenceVar = "projected_annots_8um",
-                       cellTypesToCluster = "Tumor")
-
-SpatialDimPlot(HDBreast, group.by = "cnv_clusters") 
-
-```
-
-Or merge the clusters with great correlation.
+We can merge the clusters with great correlation.
 ```{r new_clusters2, fig.width=5, fig.height=4}
 # To merge the clusters with high correlation
-HDBreast <- mergeCNVClusters(HDBreast, mergeThreshold = 0.95) #adjust the thershold to your liking
+HDBreast <- mergeCNVClusters(HDBreast, mergeThreshold = 0.96) #adjust the thershold to your liking
 
 SpatialDimPlot(HDBreast, group.by = "cnv_clusters") 
 ```
@@ -183,7 +172,7 @@ ggplot(FetchData(HDBreast, vars = c("cnv_clusters", "projected_annots_8um")), ae
 Once we have the desired clusters, we can do the CNV heatmap again to visualize the new clusters in it.
 
 ```{r cnvheatmapt_clusters, fig.width=8, fig.height=6}
-plotCNVResultsHD(HDBreast, referenceVar = "projected_annots_8um", printPlot = TRUE)
+plotCNVResultsHD(HDBreast, referenceVar = "projected_annots_8um", printPlot = T, raster_resize_mat = F)
 ```
 
 ## CNV tree
