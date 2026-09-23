@@ -98,7 +98,7 @@ CNVCluster <- function(seuratObj,
 
   } else {
 
-    mat <- as.matrix(Seurat::GetAssayData(seuratObj, assay = "genomicScores", layer = "data"))
+    mat <- as.matrix(Seurat::GetAssay(seuratObj, assay = "genomicScores")$data)
     pca_res <- prcomp(t(mat), center = TRUE, scale. = TRUE)
     X <- pca_res$x[, 1:30]
 

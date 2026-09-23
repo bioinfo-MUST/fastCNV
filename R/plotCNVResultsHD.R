@@ -78,11 +78,11 @@ plotCNVResultsHD <- function(seuratObjHD,
         dup_rows <- rows[rep(1:nrow(rows), length.out = need), , drop = FALSE]
 
         rownames(dup_rows) <- paste0(rownames(rows)[rep(1:nrow(rows), length.out = need)], "_dup")
-
         rows <- rbind(rows, dup_rows)
       }
       rows
     }))
+    rownames(M) = make.unique(rownames(M))
     M <- t(M)
     } else {
       mat <- as.matrix(Seurat::GetAssay(seuratObjHD, "rawGenomicScores")["data"])
@@ -99,11 +99,11 @@ plotCNVResultsHD <- function(seuratObjHD,
           dup_rows <- rows[rep(1:nrow(rows), length.out = need), , drop = FALSE]
 
           rownames(dup_rows) <- paste0(rownames(rows)[rep(1:nrow(rows), length.out = need)], "_dup")
-
           rows <- rbind(rows, dup_rows)
         }
         rows
       }))
+      rownames(M) = make.unique(rownames(M))
       M <- t(M)
       }
   if (any(referencePalette == "default")) {
@@ -212,7 +212,7 @@ plotCNVResultsHD <- function(seuratObjHD,
     use_raster = TRUE,
     raster_by_magick = raster_by_magick,
     raster_quality = 5,
-    raster_resize_mat = raster_resize_mat,
+    raster_resize_mat = F,
     clustering_distance_rows = "euclidean",
     clustering_method_rows = "ward.D",
     column_split = as.numeric(sapply(strsplit(colnames(M), ".", fixed = TRUE), function(z) z[1])),
