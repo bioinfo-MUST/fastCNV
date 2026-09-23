@@ -47,7 +47,7 @@ CNVCluster <- function(seuratObj,
   }
 
   if (length(Seurat::Cells(seuratObj,assay = "genomicScores")) < 30000) {
-    genomicMatrix <- t(as.matrix(Seurat::GetAssay(seuratObj, assay = "genomicScores")$data))
+    genomicMatrix <- t(as.matrix(Seurat::GetAssay(seuratObj, assay = "genomicScores", layer = "data")))
 
     dist_cos <- proxy::dist(genomicMatrix, method = "Manhattan")
 
@@ -100,7 +100,7 @@ CNVCluster <- function(seuratObj,
 
   } else {
 
-    mat <- as.matrix(Seurat::GetAssay(seuratObj, assay = "genomicScores")$data)
+    mat <- as.matrix(Seurat::GetAssay(seuratObj, assay = "genomicScores", layer = "data"))
     pca_res <- prcomp(t(mat), center = TRUE, scale. = TRUE)
     X <- pca_res$x[, 1:30]
 
