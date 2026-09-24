@@ -1,6 +1,6 @@
 Package: fastCNV
 Title: fastCNV
-Version: 1.1.10
+Version: 1.1.10.1
 Authors@R: 
     c(person("Gadea", "Cabrejas", , "gadea.cabrejas-saiz@u-paris.fr", role = c("aut", "cre")),
       person("Clarice", "Groeneveld", , "clarice.groeneveld@inserm.fr", role = c("aut", "ctb")))
@@ -31,7 +31,6 @@ Imports:
     scales,
     Seurat,
     SeuratObject,
-    SeuratWrappers,
     stats,
     stringr,
     ape,
