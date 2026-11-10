@@ -1,5 +1,5 @@
 
-## Introduction <img src = "https://must-bioinfo.github.io/fastCNV/articles/logov2.png" align = "right" width = "200">
+## Introduction <img src = "https://bioinfo-MUST.github.io/fastCNV/articles/logov2.png" align = "right" width = "200">
 
 `fastCNV` is an R package that helps you detect, plot and analyse the putative Copy Number Variations (CNVs) in single cell (scRNA-seq) data or Spatial Transcriptomics (ST) data, including Visium HD. Built on `SeuratObject`, it is easily integrated into scRNA-seq or ST pipelines. 
 
@@ -24,10 +24,10 @@ Extensive tutorials to run `fastCNV`on scRNA-seq and Spatial Transcriptomics dat
 ## NEW : RUN fastCNV ON YOUR VISIUM HD DATA
 
 You can now run `fastCNV` on visium HD data using `fastCNV_10XHD()`
-![](https://must-bioinfo.github.io/fastCNV/articles/fastCNV_HD_files/figure-html/cnvheatmapt_clusters-1.png)
+![](https://bioinfo-MUST.github.io/fastCNV/articles/fastCNV_HD_files/figure-html/cnvheatmapt_clusters-1.png)
 
 
-<img src="https://must-bioinfo.github.io/fastCNV/articles/fastCNV_HD_files/figure-html/plot_cnv_clusters-1.png" width="45%"> <img src="https://must-bioinfo.github.io/fastCNV/articles/fastCNV_HD_files/figure-html/tree_cnv-1.png" width="53%">
+<img src="https://bioinfo-MUST.github.io/fastCNV/articles/fastCNV_HD_files/figure-html/plot_cnv_clusters-1.png" width="45%"> <img src="https://bioinfo-MUST.github.io/fastCNV/articles/fastCNV_HD_files/figure-html/tree_cnv-1.png" width="53%">
 
 
 ## FAQ
@@ -106,21 +106,21 @@ Apart from binning and clustering, the pipeline works the same way as for other 
 
 `fastCNV` can plot a heatmap of inferred CNVs: 
 
-![](https://must-bioinfo.github.io/fastCNV/articles/fastCNV_sc_files/figure-html/heatmap_sc.png)
+![](https://bioinfo-MUST.github.io/fastCNV/articles/fastCNV_sc_files/figure-html/heatmap_sc.png)
 
 It also calculates a `cnv_fraction`, which can be plotted with `Seurat` standard plotting functions:
 
-![](https://must-bioinfo.github.io/fastCNV/articles/fastCNV_sc_files/figure-html/plot_cnv_umap-1.png)
+![](https://bioinfo-MUST.github.io/fastCNV/articles/fastCNV_sc_files/figure-html/plot_cnv_umap-1.png)
 
 `cnv_fractions` can also be visualized spatially for Spatial Transcriptomics samples:
 
-![](https://must-bioinfo.github.io/fastCNV/articles/fastCNV_ST_files/figure-html/plot_cnv_fraction-1.png )
+![](https://bioinfo-MUST.github.io/fastCNV/articles/fastCNV_ST_files/figure-html/plot_cnv_fraction-1.png )
 
 And `cnv_fractions` can be used to obtain clonal clusters (`cnv_clusters`):
 
-<img src="https://must-bioinfo.github.io/fastCNV/articles/fastCNV_sc_files/figure-html/plot_cnv_clusters-1.png" alt="Clonal clusters for sc data" width="50%">
+<img src="https://bioinfo-MUST.github.io/fastCNV/articles/fastCNV_sc_files/figure-html/plot_cnv_clusters-1.png" alt="Clonal clusters for sc data" width="50%">
 
 It also builds a subclonality tree based on the CNV clusters: 
 
-<img src="https://must-bioinfo.github.io/fastCNV/articles/fastCNV_sc_files/figure-html/tree_cnv-1.png" alt="Subclonality tree" width="500">
+<img src="https://bioinfo-MUST.github.io/fastCNV/articles/fastCNV_sc_files/figure-html/tree_cnv-1.png" alt="Subclonality tree" width="500">
 

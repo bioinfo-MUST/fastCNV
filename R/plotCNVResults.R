@@ -14,7 +14,7 @@
 #' You can provide a custom palette as a vector of color codes (e.g., `c("#F8766D", "#A3A500", "#00BF7D")`).
 #' @param outputType Character. Specifies the file format for saving the plot, either `"png"` or `"pdf"`.
 #' @param raster_resize_mat Whether resize the matrix to let the dimension of the matrix the same as the dimension of the raster image.
-#' Default is TRUE.
+#' Default is TRUE. If rendering fails with TRUE, the function automatically retries with FALSE.
 #'
 #' @importFrom Seurat GetAssay FetchData
 #' @importFrom ComplexHeatmap Heatmap rowAnnotation draw
@@ -60,64 +60,30 @@ plotCNVResults <- function(seuratObj,
     }
   }
 
-  if (denoise == TRUE) {
-    mat <- as.matrix(Seurat::GetAssay(seuratObj, "genomicScores")["data"])
-    arms <- rownames(mat)
+  # Build the score matrix (cells x arms)
+  assay_name <- if (denoise == TRUE) "genomicScores" else "rawGenomicScores"
+  mat <- as.matrix(Seurat::GetAssay(seuratObj, assay_name)["data"])
+  arms <- rownames(mat)
 
-    # define grouping variable (e.g. 1.p, 1.q, 13.q, etc.)
-    arms_group <- stringr::str_extract(arms, "^[0-9XY]+\\.[pq]")
+  # Group rows by chromosome arm (e.g. 1.p, 1.q, 13.q)
+  arms_group <- stringr::str_extract(arms, "^[0-9XY]+\\.[pq]")
+  unique_arms <- unique(arms_group)
 
-    # unique arms in the order they appear
-    unique_arms <- unique(arms_group)
+  M <- do.call(rbind, lapply(unique_arms, function(arm) {
+    idx <- which(arms_group == arm)
+    rows <- mat[idx, , drop = FALSE]
 
-    # build new matrix
-    M <- do.call(rbind, lapply(unique_arms, function(arm) {
-      idx <- which(arms_group == arm)
-      rows <- mat[idx, , drop = FALSE]
+    # Duplicate rows if fewer than 3
+    if (nrow(rows) < 3) {
+      need <- 3 - nrow(rows)
+      dup_rows <- rows[rep(1:nrow(rows), length.out = need), , drop = FALSE]
+      rownames(dup_rows) <- paste0(rownames(rows)[rep(1:nrow(rows), length.out = need)], "_dup")
+      rows <- rbind(rows, dup_rows)
+    }
+    rows
+  }))
+  M <- t(M)
 
-      # duplicate if fewer than 3
-      if (nrow(rows) < 3) {
-        need <- 3 - nrow(rows)
-        dup_rows <- rows[rep(1:nrow(rows), length.out = need), , drop = FALSE]
-
-        # give unique rownames to avoid collisions
-        rownames(dup_rows) <- paste0(rownames(rows)[rep(1:nrow(rows), length.out = need)], "_dup")
-
-        rows <- rbind(rows, dup_rows)
-      }
-      rows
-    }))
-    M <- t(M)
-
-  } else {
-    mat <- as.matrix(Seurat::GetAssay(seuratObj, "rawGenomicScores")["data"])
-    arms <- rownames(mat)
-
-    # define grouping variable (e.g. 1.p, 1.q, 13.q, etc.)
-    arms_group <- stringr::str_extract(arms, "^[0-9XY]+\\.[pq]")
-
-    # unique arms in the order they appear
-    unique_arms <- unique(arms_group)
-
-    # build new matrix
-    M <- do.call(rbind, lapply(unique_arms, function(arm) {
-      idx <- which(arms_group == arm)
-      rows <- mat[idx, , drop = FALSE]
-
-      # duplicate if fewer than 3
-      if (nrow(rows) < 3) {
-        need <- 3 - nrow(rows)
-        dup_rows <- rows[rep(1:nrow(rows), length.out = need), , drop = FALSE]
-
-        # give unique rownames to avoid collisions
-        rownames(dup_rows) <- paste0(rownames(rows)[rep(1:nrow(rows), length.out = need)], "_dup")
-
-        rows <- rbind(rows, dup_rows)
-      }
-      rows
-    }))
-    M <- t(M)
-  }
   if (any(referencePalette == "default")) {
     referencePalette = as.character(paletteer::paletteer_d("pals::glasbey"))
   }
@@ -230,65 +196,88 @@ plotCNVResults <- function(seuratObj,
     raster_by_magick = TRUE
   }
 
-  hm <-  ComplexHeatmap::Heatmap(
-    M,
-    right_annotation = annotation_heatmap,
-    border = TRUE,
-    cluster_rows = clusterRows,
-    cluster_columns = FALSE,
-    show_row_names = FALSE,
-    show_column_names = FALSE,
-    use_raster = TRUE,
-    raster_by_magick = raster_by_magick,
-    raster_quality = 5,
-    raster_resize_mat = raster_resize_mat,
-    clustering_distance_rows = "euclidean",
-    clustering_method_rows = "ward.D",
-    column_split = as.numeric(sapply(strsplit(colnames(M), ".", fixed = TRUE), function(z) z[1])),
-    column_title_gp = grid::gpar(fontsize = 8),
-    column_title = c(1:22,"X"),
-    row_split = splitting,
-    row_title = NULL,
-    col = circlize::colorRamp2(c(-1, -0.6, -0.3, 0, 0.3, 0.6, 1), c("#0B2F7EFF", "#2A4D9EFF", "#A0A0FFFF", "white", "#E3807D", "#A4161A","#7A0A0D")),
-    heatmap_legend_param = list(
-      title = "CNV Score",
-      title_gp = grid::gpar(fontsize = 11),
-      labels_gp = grid::gpar(fontsize = 8),
-      grid_height = grid::unit(1, "cm"),
-      grid_width = grid::unit(0.6, "cm"))
+  build_hm <- function(resize_mat) {
+    ComplexHeatmap::Heatmap(
+      M,
+      right_annotation = annotation_heatmap,
+      border = TRUE,
+      cluster_rows = clusterRows,
+      cluster_columns = FALSE,
+      show_row_names = FALSE,
+      show_column_names = FALSE,
+      use_raster = TRUE,
+      raster_by_magick = raster_by_magick,
+      raster_quality = 5,
+      raster_resize_mat = resize_mat,
+      clustering_distance_rows = "euclidean",
+      clustering_method_rows = "ward.D",
+      column_split = as.numeric(sapply(strsplit(colnames(M), ".", fixed = TRUE), function(z) z[1])),
+      column_title_gp = grid::gpar(fontsize = 8),
+      column_title = c(1:22, "X"),
+      row_split = splitting,
+      row_title = NULL,
+      col = circlize::colorRamp2(c(-1, -0.6, -0.3, 0, 0.3, 0.6, 1),
+                                 c("#0B2F7EFF", "#2A4D9EFF", "#A0A0FFFF", "white", "#E3807D", "#A4161A", "#7A0A0D")),
+      heatmap_legend_param = list(
+        title = "CNV Score",
+        title_gp = grid::gpar(fontsize = 11),
+        labels_gp = grid::gpar(fontsize = 8),
+        grid_height = grid::unit(1, "cm"),
+        grid_width = grid::unit(0.6, "cm"))
     )
-
-  if(printPlot == TRUE) {
-    grid::grid.newpage()
-    grid::pushViewport(grid::viewport(layout = grid::grid.layout(nrow = 2, heights = grid::unit.c(grid::unit(1, "cm"), grid::unit(1, "null")))))
-    grid::pushViewport(grid::viewport(layout.pos.row = 1))
-    grid::grid.text(paste0("CNV heatmap for sample ", seuratObj@project.name), gp = grid::gpar(fontsize = 20))
-    grid::popViewport()
-    grid::pushViewport(grid::viewport(layout.pos.row = 2))
-    ComplexHeatmap::draw(hm, newpage = FALSE)
-    grid::popViewport()
   }
 
-  if(!is.null(savePath)) {
-    if (outputType == "png") {
-      fname <- file.path(savePath, paste0("heatmap.fastCNV_",seuratObj@project.name,".png"))
-      png(width = 3500, height = 2200, filename = fname, res = 300)
+  hm <- build_hm(raster_resize_mat)
+
+  # Draw the page; if resize fails, rebuild with raster_resize_mat = FALSE and retry
+  draw_page <- function(white_title_bg = FALSE) {
+    do_draw <- function(h) {
+      grid::grid.newpage()
+      grid::pushViewport(grid::viewport(layout = grid::grid.layout(
+        nrow = 2, heights = grid::unit.c(grid::unit(1, "cm"), grid::unit(1, "null")))))
+      grid::pushViewport(grid::viewport(layout.pos.row = 1,
+                                        gp = if (white_title_bg) grid::gpar(fill = "white") else grid::gpar()))
+      grid::grid.text(paste0("CNV heatmap for sample ", seuratObj@project.name),
+                      gp = grid::gpar(fontsize = 20))
+      grid::popViewport()
+      grid::pushViewport(grid::viewport(layout.pos.row = 2))
+      ComplexHeatmap::draw(h, newpage = FALSE)
+      grid::popViewport()
     }
-    if (outputType == "pdf"){
-      fname <- file.path(savePath, paste0("heatmap.fastCNV_",seuratObj@project.name,".pdf"))
+    tryCatch(
+      do_draw(hm),
+      error = function(e) {
+        if (!isTRUE(raster_resize_mat)) stop(e)
+        message("fastCNV: rendering with raster_resize_mat = TRUE failed (",
+                conditionMessage(e), "). Retrying with raster_resize_mat = FALSE.")
+        hm <<- build_hm(FALSE)
+        do_draw(hm)
+      }
+    )
+  }
+
+  if (printPlot == TRUE) {
+    draw_page()
+  }
+
+  if (!is.null(savePath)) {
+    if (outputType == "png") {
+      fname <- file.path(savePath, paste0("heatmap.fastCNV_", seuratObj@project.name, ".png"))
+      png(width = 3500, height = 2200, filename = fname, res = 300)
+    } else {
+      fname <- file.path(savePath, paste0("heatmap.fastCNV_", seuratObj@project.name, ".pdf"))
       pdf(width = 12, height = 7, file = fname)
     }
-    grid::grid.newpage()
-    grid::pushViewport(grid::viewport(layout = grid::grid.layout(nrow = 2, heights = grid::unit.c(grid::unit(1, "cm"),grid::unit(1, "null")))))
-    grid::pushViewport(grid::viewport(layout.pos.row = 1,gp = grid::gpar(fill = "white")))
-    grid::grid.text(paste0("CNV heatmap for sample ", seuratObj@project.name), gp = grid::gpar(fontsize = 20))
-    grid::popViewport()
-    grid::pushViewport(grid::viewport(layout.pos.row = 2))
-    ComplexHeatmap::draw(hm, newpage = FALSE)
-    grid::popViewport()
-    Sys.sleep(3)
-    dev.off()
-    message(crayon::black,"CNV plot for sample ",seuratObj@project.name, " saved at ", fname)
+    # Always close the device, even on error
+    dev_to_close <- grDevices::dev.cur()
+    dev_open <- TRUE
+    on.exit(if (dev_open) try(grDevices::dev.off(dev_to_close), silent = TRUE), add = TRUE)
+
+    draw_page(white_title_bg = TRUE)
+
+    grDevices::dev.off(dev_to_close)
+    dev_open <- FALSE
+    message(crayon::black, "CNV plot for sample ", seuratObj@project.name, " saved at ", fname)
   }
   return(hm)
 }

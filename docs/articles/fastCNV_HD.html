@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fastCNV</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -165,7 +165,7 @@ heatmap in the current working directory, which can be changed using the
 The reference should be the non-tumor spots, here “NoTumor”.
 <strong>Warning</strong> : This can be very RAM demanding.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">HDBreast</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fastCNV_10XHD.html">fastCNV_10XHD</a></span><span class="op">(</span><span class="va">HDBreast</span>, sampleName <span class="op">=</span> <span class="st">"HDBreast"</span>, referenceVar <span class="op">=</span> <span class="st">"projected_annots_8um"</span>, referenceLabel <span class="op">=</span> <span class="st">"NoTumor"</span>, printPlot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">HDBreast</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fastCNV_10XHD.html">fastCNV_10XHD</a></span><span class="op">(</span><span class="va">HDBreast</span>, sampleName <span class="op">=</span> <span class="st">"HDBreast"</span>, referenceVar <span class="op">=</span> <span class="st">"projected_annots_8um"</span>, referenceLabel <span class="op">=</span> <span class="st">"NoTumor"</span>, cellTypesToCluster <span class="op">=</span> <span class="st">"Tumor"</span>, printPlot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="fastCNV_HD_files/figure-html/run1-1.png" alt="" width="768"></p>
 </div>
 <div class="section level2">
@@ -214,23 +214,14 @@ clusters. These can be plotted with the Seurat plotting functions.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://satijalab.org/seurat/reference/SpatialPlot.html" class="external-link">SpatialDimPlot</a></span><span class="op">(</span><span class="va">HDBreast</span>, group.by <span class="op">=</span> <span class="st">"cnv_clusters"</span><span class="op">)</span> </span></code></pre></div>
 <p><img src="fastCNV_HD_files/figure-html/plot_cnv_clusters-1.png" alt="" width="480">
 Here, we see many different CNV clusters with minimal variability. We
-can compute the clusters only taking into account some annotations
-(“tumor” here for example)</p>
+can merge the clusters with great correlation.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># To do the clustering with only certain annotations : </span></span>
-<span><span class="va">HDBreast</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/CNVCluster.html">CNVCluster</a></span><span class="op">(</span><span class="va">HDBreast</span>, referenceVar <span class="op">=</span> <span class="st">"projected_annots_8um"</span>,</span>
-<span>                       cellTypesToCluster <span class="op">=</span> <span class="st">"Tumor"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://satijalab.org/seurat/reference/SpatialPlot.html" class="external-link">SpatialDimPlot</a></span><span class="op">(</span><span class="va">HDBreast</span>, group.by <span class="op">=</span> <span class="st">"cnv_clusters"</span><span class="op">)</span> </span></code></pre></div>
-<p><img src="fastCNV_HD_files/figure-html/new_clusters-1.png" alt="" width="480"></p>
-<p>Or merge the clusters with great correlation.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># To merge the clusters with high correlation</span></span>
-<span><span class="va">HDBreast</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mergeCNVClusters.html">mergeCNVClusters</a></span><span class="op">(</span><span class="va">HDBreast</span>, mergeThreshold <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span> <span class="co">#adjust the thershold to your liking</span></span>
+<span><span class="va">HDBreast</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mergeCNVClusters.html">mergeCNVClusters</a></span><span class="op">(</span><span class="va">HDBreast</span>, mergeThreshold <span class="op">=</span> <span class="fl">0.96</span><span class="op">)</span> <span class="co">#adjust the thershold to your liking</span></span>
 <span></span>
 <span><span class="fu"><a href="https://satijalab.org/seurat/reference/SpatialPlot.html" class="external-link">SpatialDimPlot</a></span><span class="op">(</span><span class="va">HDBreast</span>, group.by <span class="op">=</span> <span class="st">"cnv_clusters"</span><span class="op">)</span> </span></code></pre></div>
 <p><img src="fastCNV_HD_files/figure-html/new_clusters2-1.png" alt="" width="480"></p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://satijalab.github.io/seurat-object/" class="external-link">SeuratObject</a></span><span class="op">)</span></span>
 <span></span>
@@ -241,8 +232,8 @@ can compute the clusters only taking into account some annotations
 <p><img src="fastCNV_HD_files/figure-html/cnv_props-1.png" alt="" width="480"></p>
 <p>Once we have the desired clusters, we can do the CNV heatmap again to
 visualize the new clusters in it.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plotCNVResultsHD.html">plotCNVResultsHD</a></span><span class="op">(</span><span class="va">HDBreast</span>, referenceVar <span class="op">=</span> <span class="st">"projected_annots_8um"</span>, printPlot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plotCNVResultsHD.html">plotCNVResultsHD</a></span><span class="op">(</span><span class="va">HDBreast</span>, referenceVar <span class="op">=</span> <span class="st">"projected_annots_8um"</span>, printPlot <span class="op">=</span> <span class="cn">T</span>, raster_resize_mat <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></span></code></pre></div>
 <p><img src="fastCNV_HD_files/figure-html/cnvheatmapt_clusters-1.png" alt="" width="768"></p>
 </div>
 <div class="section level2">
@@ -262,7 +253,7 @@ tree.</p></li>
 in the tree.</p></li>
 <li><p><code><a href="../reference/plotCNVTree.html">plotCNVTree()</a></code> will output the tree.</p></li>
 </ul>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tree_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/CNVTree.html">CNVTree</a></span><span class="op">(</span><span class="va">HDBreast</span>, values <span class="op">=</span><span class="st">"calls"</span>, cnv_thresh <span class="op">=</span> <span class="fl">0.09</span>, healthyClusters <span class="op">=</span> <span class="st">"1"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="fastCNV_HD_files/figure-html/tree_cnv-1.png" alt="" width="672"></p>
 </div>

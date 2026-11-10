@@ -1,6 +1,6 @@
 Package: fastCNV
 Title: fastCNV
-Version: 1.1.11
+Version: 1.2.0
 Authors@R: 
     c(person("Gadea", "Cabrejas", , "gadea.cabrejas-saiz@u-paris.fr", role = c("aut", "cre")),
       person("Clarice", "Groeneveld", , "clarice.groeneveld@inserm.fr", role = c("aut", "ctb")))
@@ -37,7 +37,8 @@ Imports:
     phangorn,
     utils,
     proxy,
-    graphics
+    graphics,
+    SeuratWrappers (>= 0.4.0)
 LazyData: true
 Depends: R (>= 3.5.0)
 Suggests: fastCNVdata, knitr, rmarkdown, patchwork
@@ -45,3 +46,5 @@ VignetteBuilder: knitr
 NeedsCompilation: no
 Packaged: 2024-04-08 13:48:38 UTC; gadea
 Maintainer: Gadea Cabrejas <gadea.cabrejas-saiz@u-paris.fr>
+Remotes:  
+    satijalab/seurat-wrappers

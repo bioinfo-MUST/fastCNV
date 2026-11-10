@@ -37,13 +37,13 @@ plotCNVResults(
 \item{referencePalette}{A color palette for \code{referenceVar}.
 You can provide a custom palette as a vector of color codes (e.g., \code{c("#FF0000", "#00FF00")}).}
 
-\item{clusters_palette}{A color palette for \code{clustersVar}. The length of the palette should be the same as the number of clusters.
+\item{clusters_palette}{A color palette for \code{clustersVar}.
 You can provide a custom palette as a vector of color codes (e.g., \code{c("#F8766D", "#A3A500", "#00BF7D")}).}
 
 \item{outputType}{Character. Specifies the file format for saving the plot, either \code{"png"} or \code{"pdf"}.}
 
 \item{raster_resize_mat}{Whether resize the matrix to let the dimension of the matrix the same as the dimension of the raster image.
-Default is TRUE.}
+Default is TRUE. If rendering fails with TRUE, the function automatically retries with FALSE.}
 }
 \value{
 This function generates a heatmap and saves it as a \code{.pdf} or \code{.png} file in the specified path (default = working directory).

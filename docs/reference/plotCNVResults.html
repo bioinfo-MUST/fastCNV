@@ -9,7 +9,7 @@ Builds a heatmap to visualize the CNV results based on genomic scores."></head><
 
     <a class="navbar-brand me-2" href="../index.html">fastCNV</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,7 +115,7 @@ You can provide a custom palette as a vector of color codes (e.g., <code>c("#F87
 
 <dt id="arg-raster-resize-mat">raster_resize_mat<a class="anchor" aria-label="anchor" href="#arg-raster-resize-mat"></a></dt>
 <dd><p>Whether resize the matrix to let the dimension of the matrix the same as the dimension of the raster image.
-Default is TRUE.</p></dd>
+Default is TRUE. If rendering fails with TRUE, the function automatically retries with FALSE.</p></dd>
 
 </dl></div>
     <div class="section level2">
