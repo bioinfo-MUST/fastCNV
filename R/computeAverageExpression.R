@@ -21,17 +21,18 @@ computeAverageExpression <- function(LN, LrawcountsByPatient) {
   results <- list()
 
   get_patient_data <- function(patient_name, LN) {
-    if (length(LN)>1) {
+    if (all(sapply(LN, is.list))) {
+      # plusieurs referenceLabel : LN[[type]][[patient]]
       for (type_cellulaire in names(LN)) {
         if (patient_name %in% names(LN[[type_cellulaire]])) {
           return(LN[[type_cellulaire]][[patient_name]])
         }
       }
-    } else if (length(LN) == 1){
-      return(LN)
+      return(NULL)
     }
-    return(NULL)
+    LN[[patient_name]]
   }
+
 
   for (patient_name in patients) {
     patient_data <- get_patient_data(patient_name, LN)

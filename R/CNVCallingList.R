@@ -97,9 +97,14 @@ CNVCallingList <- function(seuratList,
     t(apply(normcounts, 1, function(z) {z[which(z < lo)]<-lo ; z[which(z > up)]<-up ; z}))
   }
 
-  funGenomicScore <- function(normcounts,GW=genomicWindows){
-    res <- sapply(GW, function(g) colMeans(normcounts[g,]))
-    res
+  funGenomicScore <- function(normcounts, GW) {
+    res <- vapply(
+      GW,
+      function(g) colMeans(normcounts[g, , drop = FALSE]),
+      FUN.VALUE = numeric(ncol(normcounts))
+    )
+    res <- matrix(res, nrow = ncol(normcounts),
+                  dimnames = list(colnames(normcounts), names(GW)))
   }
 
   # Analyses
@@ -228,7 +233,7 @@ CNVCallingList <- function(seuratList,
 
   if(scaleOnReferenceLabel){
     if (length(referenceLabel) == 1){
-      genomicScoresReferenceLabel <- do.call(rbind, lapply(names(LN), function(patient) LgenomicScores[[patient]][LN[[patient]],]))
+      genomicScoresReferenceLabel <- do.call(rbind, lapply(names(LN), function(patient) LgenomicScores[[patient]][LN[[patient]], , drop = FALSE]))
     } else {
       genomicScoresReferenceLabel <- list()
       for (i in referenceLabel){
